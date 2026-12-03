@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المبرمج بدوري الطائي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --bg: #050810;
+            --card-bg: rgba(20, 25, 40, 0.85);
+            --border: rgba(0, 245, 255, 0.3);
+            --cyan: #00F5FF;
+            --purple: #8A2BE2;
+            --text: #F8FAFC;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.15) 0%, transparent 50%),
+                              radial-gradient(circle at 10% 90%, rgba(0, 245, 255, 0.1) 0%, transparent 40%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            padding: 15px 20px;
+            background: rgba(5, 8, 16, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title { font-size: 1.1rem; font-weight: 900; color: var(--cyan); text-shadow: 0 0 10px rgba(0, 245, 255, 0.4); }
+        .progress-bar-container { width: 80px; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--cyan); width: 0%; transition: 0.3s; }
+
+        /* Main */
+        main { flex: 1; padding: 20px; max-width: 600px; margin: 0 auto; width: 100%; padding-bottom: 90px; }
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Home Buttons */
+        .home-btn { width: 100%; padding: 20px; margin-bottom: 15px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border); color: white; font-size: 1.1rem; font-weight: bold; text-align: right; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 15px; }
+        .home-btn:active { transform: scale(0.97); border-color: var(--cyan); box-shadow: 0 0 15px rgba(0,245,255,0.2); }
+        .home-btn span { font-size: 1.8rem; }
+        .btn-desc { font-size: 0.8rem; color: #94a3b8; font-weight: normal; display: block; margin-top: 5px; }
+
+        /* Flashcards */
+        .card-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 40px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; min-height: 250px; display: flex; flex-direction: column; justify-content: center; margin-bottom: 20px; cursor: pointer; }
+        .fc-en { font-size: 2.2rem; font-weight: 900; color: var(--cyan); margin-bottom: 15px; word-wrap: break-word; }
+        .fc-ar { font-size: 1.8rem; font-weight: 700; color: var(--text); word-wrap: break-word; display: none; margin-top: 15px; border-top: 1px dashed #475569; padding-top: 15px; }
+        .fc-hint { font-size: 0.9rem; color: #64748b; margin-top: 10px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        
+        .action-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn { padding: 15px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.2s; flex: 1; }
+        .btn:active { transform: scale(0.95); }
+        .btn-outline { background: transparent; border: 1px solid #475569; color: white; }
+        .btn-easy { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: var(--success); }
+        .btn-hard { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: var(--danger); }
+
+        /* Quiz */
+        .quiz-header { display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: bold; color: var(--cyan); }
+        .q-box { background: var(--card-bg); border: 1px solid var(--purple); border-radius: 16px; padding: 30px 20px; text-align: center; margin-bottom: 20px; }
+        .q-text { font-size: 1.2rem; font-weight: bold; margin-bottom: 15px; color: #cbd5e1; }
+        .q-hint { font-size: 1.8rem; color: var(--cyan); font-weight: 900; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .opt-btn { padding: 15px; background: rgba(255,255,255,0.05); border: 1px solid #334155; color: white; border-radius: 12px; font-size: 1.1rem; cursor: pointer; text-align: right; font-weight: bold; }
+        .opt-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: var(--success); }
+        .opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
+        
+        .type-input { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid var(--cyan); background: rgba(0,0,0,0.5); color: white; font-size: 1.3rem; text-align: center; outline: none; margin-bottom: 15px; font-weight: bold; }
+        .feedback-box { padding: 15px; border-radius: 12px; margin-top: 15px; text-align: center; font-weight: bold; display: none; }
+        .feedback-box.success { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); display: block; }
+        .feedback-box.error { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); display: block; }
+
+        /* Sprint Mode */
+        .sprint-item { background: var(--card-bg); border: 1px solid #1e293b; border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .sprint-en { font-weight: 900; color: var(--cyan); font-size: 1.1rem; transition: 0.3s; }
+        .sprint-ar { font-weight: 700; font-size: 1.1rem; transition: 0.3s; }
+        .hidden-text { background: #1e293b; color: transparent !important; text-shadow: 0 0 8px rgba(255,255,255,0.5); border-radius: 5px; padding: 0 10px; }
+
+        /* Navigation */
+        nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(5, 8, 16, 0.95); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 5px; z-index: 100; }
+        nav button { background: none; border: none; color: #64748b; font-size: 0.8rem; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: 0.3s; }
+        nav button.active { color: var(--cyan); }
+        nav button span { font-size: 1.4rem; }
+
+        footer { text-align: center; padding: 20px; color: #475569; font-size: 0.8rem; font-weight: bold; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">المبرمج بدوري الطائي</div>
+        <div class="progress-bar-container"><div class="progress-bar" id="progress"></div></div>
+    </header>
+
+    <main>
+        <!-- 1. HOME VIEW -->
+        <section id="view-home" class="view active">
+            <h2 style="margin-bottom: 20px; text-align: center;">اضمن 5/5 بسهولة 🚀</h2>
+            
+            <button class="home-btn" onclick="goTo('view-study')">
+                <span>📖</span>
+                <div>الدراسة الذكية<span class="btn-desc">حفظ الكلمات الـ 34 فقط</span></div>
+            </button>
+            
+            <button class="home-btn" onclick="startQuiz()">
+                <span>🎯</span>
+                <div>محاكي الكوز<span class="btn-desc">5 أسئلة عشوائية (اختيار + كتابة)</span></div>
+            </button>
+
+            <button class="home-btn" onclick="goTo('view-sprint')">
+                <span>⚡</span>
+                <div>المراجعة السريعة<span class="btn-desc">دوس على الكلمة لإخفائها واختبار نفسك</span></div>
+            </button>
+
+            <footer>المبرمج بدوري طائي</footer>
+        </section>
+
+        <!-- 2. STUDY VIEW -->
+        <section id="view-study" class="view">
+            <div class="card-box" onclick="revealAnswer()">
+                <div class="fc-en" id="fc-en">Assets</div>
+                <div class="fc-hint" id="fc-hint">دوس هنا لإظهار الترجمة 👆</div>
+                <div class="fc-ar" id="fc-ar">الأصول</div>
+            </div>
+            
+            <div class="action-row">
+                <button class="btn btn-outline" onclick="speakWord(event)">🔊 نطق</button>
+                <button class="btn btn-outline" onclick="translateWord(event)">🌐 ترجمة</button>
+            </div>
+            
+            <div class="action-row">
+                <button class="btn btn-easy" onclick="saveCard('easy', event)">✓ حفظت</button>
+                <button class="btn btn-hard" onclick="saveCard('hard', event)">✗ راجع</button>
+            </div>
+            <div style="text-align: center; margin-top: 15px; color: #64748b;" id="card-counter">1 / 34</div>
+        </section>
+
+        <!-- 3. QUIZ VIEW -->
+        <section id="view-quiz" class="view">
+            <div id="quiz-active">
+                <div class="quiz-header">
+                    <span id="q-prog">سؤال 1/5</span>
+                    <span id="q-scr">النتيجة: 0</span>
+                </div>
+                
+                <div class="q-box">
+                    <div class="q-text" id="q-text">ما هو المصطلح الإنجليزي لـ:</div>
+                    <div class="q-hint" id="q-hint">الأصول</div>
+                </div>
+
+                <div id="q-opts" class="options"></div>
+                <input type="text" id="q-inp" class="type-input" style="display: none;" placeholder="اكتب الإجابة هنا..." autocomplete="off">
+                
+                <div id="q-fb" class="feedback-box"></div>
+                <button class="btn btn-outline" id="btn-next" style="margin-top: 20px; display: none; width: 100%; border-color: var(--cyan); color: var(--cyan);" onclick="nextQ()">السؤال التالي ➔</button>
+            </div>
+
+            <div id="quiz-finished" style="display: none; text-align: center; padding-top: 20px;">
+                <h2 style="color: var(--cyan);">النتيجة النهائية</h2>
+                <div style="font-size: 5rem; font-weight: 900; color: white; margin: 20px 0;" id="final-score">0/5</div>
+                <p id="result-msg" style="font-size: 1.2rem; margin-bottom: 30px; font-weight: bold;"></p>
+                <button class="btn btn-easy" style="width: 100%; margin-bottom: 10px; padding: 15px;" onclick="startQuiz()">إعادة 🔄</button>
+                <button class="btn btn-outline" style="width: 100%; padding: 15px;" onclick="goTo('view-home')">الرئيسية 🏠</button>
+            </div>
+        </section>
+
+        <!-- 4. SPRINT VIEW -->
+        <section id="view-sprint" class="view">
+            <input type="text" id="search-inp" class="type-input" style="text-align: right; font-size: 1rem;" placeholder="🔍 ابحث عن مصطلح..." oninput="renderSprint()">
+            <div id="sprint-list"></div>
+        </section>
+    </main>
+
+    <nav>
+        <button class="active" onclick="goTo('view-home', this)"><span>🏠</span>الرئيسية</button>
+        <button onclick="goTo('view-study', this)"><span>📖</span>دراسة</button>
+        <button onclick="startQuiz(); setNavActive(this)"><span>🎯</span>كوز</button>
+        <button onclick="goTo('view-sprint', this)"><span>⚡</span>مراجعة</button>
+    </nav>
+
+    <script>
+        // البيانات (الـ 34 كلمة المطلوبة فقط)
+        const db = [
+            { id: 1, en: "Assets", ar: "الأصول" },
+            { id: 2, en: "Current Assets", ar: "الأصول المتداولة" },
+            { id: 3, en: "Fixed Assets", ar: "الأصول الثابتة" },
+            { id: 4, en: "Liabilities", ar: "الالتزامات" },
+            { id: 5, en: "Current Liabilities", ar: "الالتزامات المتداولة" },
+            { id: 6, en: "Equity", ar: "حقوق الملكية" },
+            { id: 7, en: "Capital", ar: "رأس المال" },
+            { id: 8, en: "Retained Earnings", ar: "الأرباح المحتجزة" },
+            { id: 9, en: "Revenues", ar: "الإيرادات" },
+            { id: 10, en: "Expenses", ar: "المصروفات" },
+            { id: 11, en: "Cost of Goods Sold", ar: "تكلفة البضاعة المباعة" },
+            { id: 12, en: "Gross Profit", ar: "مجمل الربح" },
+            { id: 13, en: "Net Profit", ar: "صافي الربح" },
+            { id: 14, en: "Depreciation", ar: "الاهتلاك" },
+            { id: 15, en: "Journal", ar: "دفتر اليومية" },
+            { id: 16, en: "Ledger", ar: "دفتر الأستاذ" },
+            { id: 17, en: "Trial Balance", ar: "ميزان المراجعة" },
+            { id: 18, en: "Accounts Receivable", ar: "الحسابات المدينة" },
+            { id: 19, en: "Accounts Payable", ar: "الحسابات الدائنة" },
+            { id: 20, en: "Inventory", ar: "المخزون" },
+            { id: 21, en: "Auditing", ar: "التدقيق" },
+            { id: 22, en: "Letterhead", ar: "عنوان المُرسل" },
+            { id: 23, en: "Dateline", ar: "التاريخ" },
+            { id: 24, en: "Ref No", ar: "رقم الرسالة" },
+            { id: 25, en: "Inside Address", ar: "عنوان المُرسل إليه" },
+            { id: 26, en: "Salutation", ar: "التحية الافتتاحية" },
+            { id: 27, en: "Body of the Letter", ar: "متن الرسالة" },
+            { id: 28, en: "Complimentary Close", ar: "التحية الختامية" },
+            { id: 29, en: "Signature Block", ar: "التوقيع" },
+            { id: 30, en: "Enclosures", ar: "المرفقات" },
+            { id: 31, en: "Invoices", ar: "الفواتير" },
+            { id: 32, en: "Collection Letters", ar: "رسائل التحصيل" },
+            { id: 33, en: "Goodwill", ar: "الثقة والمصداقية" },
+            { id: 34, en: "Audit Confirmations", ar: "المصادقات المحاسبية" }
+        ];
+
+        let savedData = JSON.parse(localStorage.getItem('acc2028_final_v2')) || {};
+
+        // ==========================================
+        // التنقل (Navigation)
+        // ==========================================
+        function goTo(viewId, btn = null) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            
+            if(btn) setNavActive(btn);
+            else {
+                const navBtns = document.querySelectorAll('nav button');
+                if(viewId === 'view-home') navBtns[0].classList.add('active');
+                if(viewId === 'view-study') navBtns[1].classList.add('active');
+                if(viewId === 'view-sprint') navBtns[3].classList.add('active');
+            }
+
+            if(viewId === 'view-study') renderCard();
+            if(viewId === 'view-sprint') renderSprint();
+        }
+
+        function setNavActive(btn) {
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // ==========================================
+        // الدراسة (Flashcards)
+        // ==========================================
+        let currentCard = 0;
+        let isRevealed = false;
+
+        function renderCard() {
+            if (currentCard >= db.length) {
+                document.getElementById('fc-en').innerText = "🎉 مبروك!";
+                document.getElementById('fc-ar').innerText = "خلصت الـ 34 كلمة!";
+                document.getElementById('fc-ar').style.display = 'block';
+                document.getElementById('fc-hint').style.display = 'none';
+                document.getElementById('card-counter').innerText = "مكتمل";
+                return;
+            }
+            const card = db[currentCard];
+            document.getElementById('fc-en').innerText = card.en;
+            document.getElementById('fc-ar').innerText = card.ar;
+            document.getElementById('fc-ar').style.display = 'none';
+            document.getElementById('fc-hint').style.display = 'block';
+            document.getElementById('card-counter').innerText = `${currentCard + 1} / ${db.length}`;
+            isRevealed = false;
+            updateProgress();
+        }
+
+        function revealAnswer() {
+            if (currentCard >= db.length || isRevealed) return;
+            document.getElementById('fc-ar').style.display = 'block';
+            document.getElementById('fc-hint').style.display = 'none';
+            isRevealed = true;
+        }
+
+        function saveCard(status, e) {
+            e.stopPropagation(); // منع تفعيل دالة revealAnswer
+            if (currentCard >= db.length) return;
+            savedData[db[currentCard].id] = status;
+            localStorage.setItem('acc2028_final_v2', JSON.stringify(savedData));
+            currentCard++;
+            renderCard();
+        }
+
+        function updateProgress() {
+            let count = Object.keys(savedData).length;
+            let pct = Math.round((count / db.length) * 100);
+            document.getElementById('progress').style.width = pct + '%';
+        }
+
+        function speakWord(e) {
+            e.stopPropagation();
+            if (currentCard >= db.length) return;
+            const text = db[currentCard].en;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // إيقاف أي نطق سابق
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = 0.9;
+                window.speechSynthesis.speak(u);
+            } else { alert("المتصفح لا يدعم النطق"); }
+        }
+
+        function translateWord(e) {
+            e.stopPropagation();
+            if (currentCard >= db.length) return;
+            const text = db[currentCard].en;
+            window.open(`https://translate.google.com/?sl=en&tl=ar&text=${encodeURIComponent(text)}&op=translate`, '_blank');
+        }
+
+        // ==========================================
+        // الكوز (Quiz)
+        // ==========================================
+        let quizQs = [];
+        let qIdx = 0;
+        let qScore = 0;
+        let currentAnswer = "";
+        let isTyping = false;
+        let hasAnswered = false;
+
+        function startQuiz() {
+            goTo('view-quiz');
+            document.getElementById('quiz-active').style.display = 'block';
+            document.getElementById('quiz-finished').style.display = 'none';
+            
+            // سحب 5 أسئلة عشوائية
+            quizQs = [...db].sort(() => 0.5 - Math.random()).slice(0, 5);
+            qIdx = 0; qScore = 0;
+            loadQ();
+        }
+
+        function loadQ() {
+            if (qIdx >= 5) return finishQuiz();
+            const q = quizQs[qIdx];
+            hasAnswered = false;
+            
+            document.getElementById('q-prog').innerText = `سؤال ${qIdx + 1} / 5`;
+            document.getElementById('q-scr').innerText = `النتيجة: ${qScore}`;
+            document.getElementById('q-fb').style.display = 'none';
+            document.getElementById('btn-next').style.display = 'none';
+            
+            isTyping = Math.random() > 0.5;
+            const enToAr = Math.random() > 0.5; // هل السؤال انجليزي ونبي عربي؟
+            
+            const optsDiv = document.getElementById('q-opts');
+            const inpDiv = document.getElementById('q-inp');
+            
+            if (isTyping) {
+                optsDiv.style.display = 'none';
+                inpDiv.style.display = 'block';
+                inpDiv.value = '';
+                inpDiv.disabled = false;
+                inpDiv.focus();
+                
+                if (enToAr) {
+                    document.getElementById('q-text').innerText = "اكتب المعنى العربي لـ:";
+                    document.getElementById('q-hint').innerText = q.en;
+                    currentAnswer = q.ar;
+                } else {
+                    document.getElementById('q-text').innerText = "اكتب المصطلح الإنجليزي لـ:";
+                    document.getElementById('q-hint').innerText = q.ar;
+                    currentAnswer = q.en;
+                }
+                document.getElementById('btn-next').innerText = "تحقق ✓";
+                document.getElementById('btn-next').onclick = checkTyping;
+                document.getElementById('btn-next').style.display = 'block';
+            } else {
+                optsDiv.style.display = 'flex';
+                inpDiv.style.display = 'none';
+                
+                document.getElementById('q-text').innerText = "اختر المصطلح الصحيح لـ:";
+                document.getElementById('q-hint').innerText = q.ar;
+                currentAnswer = q.en;
+                
+                let opts = [q.en];
+                while(opts.length < 4) {
+                    let r = db[Math.floor(Math.random() * db.length)].en;
+                    if(!opts.includes(r)) opts.push(r);
+                }
+                opts.sort(() => 0.5 - Math.random());
+                
+                optsDiv.innerHTML = opts.map(o => `<button class="opt-btn" onclick="checkMCQ('${o}', this)">${o}</button>`).join('');
+            }
+        }
+
+        function checkMCQ(sel, btn) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+            document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+            const fb = document.getElementById('q-fb');
+            if (sel === currentAnswer) {
+                btn.classList.add('correct'); qScore++;
+                fb.className = 'feedback-box success'; fb.innerText = "✓ إجابة صحيحة!";
+            } else {
+                btn.classList.add('wrong');
+                document.querySelectorAll('.opt-btn').forEach(b => { if(b.innerText === currentAnswer) b.classList.add('correct'); });
+                fb.className = 'feedback-box error'; fb.innerText = `✗ خطأ. الإجابة الصحيحة: ${currentAnswer}`;
+            }
+            fb.style.display = 'block';
+            document.getElementById('btn-next').innerText = "السؤال التالي ➔";
+            document.getElementById('btn-next').onclick = nextQ;
+            document.getElementById('btn-next').style.display = 'block';
+        }
+
+        function checkTyping() {
+            if (hasAnswered) return;
+            const val = document.getElementById('q-inp').value.trim();
+            if (!val) return; // لا تسمح بالإجابة الفارغة
+            
+            hasAnswered = true;
+            const fb = document.getElementById('q-fb');
+            const isAr = document.getElementById('q-text').innerText.includes("العربي");
+            
+            let isCorrect = false;
+            if (isAr) {
+                isCorrect = val.replace(/\s/g, '') === currentAnswer.replace(/\s/g, '') || (currentAnswer.includes(val) && val.length > 2);
+            } else {
+                isCorrect = levenshtein(val.toLowerCase(), currentAnswer.toLowerCase()) <= 2; // يسمح بخطأين إملائيين
+            }
+
+            document.getElementById('q-inp').disabled = true;
+            if (isCorrect) {
+                qScore++; fb.className = 'feedback-box success'; fb.innerText = "✓ إجابة صحيحة (أو قريبة جداً)!";
+            } else {
+                fb.className = 'feedback-box error'; fb.innerText = `✗ خطأ. الإجابة الصحيحة: ${currentAnswer}`;
+            }
+            fb.style.display = 'block';
+            document.getElementById('btn-next').innerText = "السؤال التالي ➔";
+            document.getElementById('btn-next').onclick = nextQ;
+        }
+
+        function nextQ() { qIdx++; loadQ(); }
+
+        function finishQuiz() {
+            document.getElementById('quiz-active').style.display = 'none';
+            document.getElementById('quiz-finished').style.display = 'block';
+            document.getElementById('final-score').innerText = `${qScore}/5`;
+            const msg = document.getElementById('result-msg');
+            if(qScore === 5) { msg.innerHTML = "🎉 أسطوري! أنت مضمون 5/5!"; msg.style.color = "var(--success)"; confetti(); }
+            else if(qScore >= 3) { msg.innerHTML = "جيد، راجع الكلمات الباقية."; msg.style.color = "var(--warning)"; }
+            else { msg.innerHTML = "راجع الـ 34 كلمة وارجع."; msg.style.color = "var(--danger)"; }
+        }
+
+        // دالة حساب الأخطاء الإملائية (Levenshtein)
+        function levenshtein(a, b) {
+            const m = [];
+            for (let i = 0; i <= b.length; i++) m[i] = [i];
+            for (let j = 0; j <= a.length; j++) m[0][j] = j;
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) m[i][j] = m[i - 1][j - 1];
+                    else m[i][j] = Math.min(m[i - 1][j - 1] + 1, m[i][j - 1] + 1, m[i - 1][j] + 1);
+                }
+            }
+            return m[b.length][a.length];
+        }
+
+        // ==========================================
+        // المراجعة السريعة (Sprint)
+        // ==========================================
+        function renderSprint() {
+            const search = document.getElementById('search-inp').value.toLowerCase();
+            const list = document.getElementById('sprint-list');
+            const filtered = db.filter(t => t.en.toLowerCase().includes(search) || t.ar.includes(search));
+
+            list.innerHTML = filtered.map(t => `
+                <div class="sprint-item" onclick="this.querySelector('.sprint-en').classList.toggle('hidden-text'); this.querySelector('.sprint-ar').classList.toggle('hidden-text');">
+                    <div class="sprint-en">${t.en}</div>
+                    <div class="sprint-ar">${t.ar}</div>
+                </div>
+            `).join('');
+        }
+
+        // تأثير الكونفيتي عند 5/5
+        function confetti() {
+            for(let i=0; i<50; i++) {
+                let c = document.createElement('div');
+                c.style.position = 'fixed';
+                c.style.width = '10px';
+                c.style.height = '10px';
+                c.style.backgroundColor = ['#00F5FF', '#8A2BE2', '#10B981', '#F59E0B', '#EF4444'][Math.floor(Math.random()*5)];
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.top = '-10px';
+                c.style.borderRadius = '50%';
+                c.style.zIndex = '9999';
+                c.style.transition = 'transform 2s linear, opacity 2s';
+                document.body.appendChild(c);
+                setTimeout(() => {
+                    c.style.transform = `translateY(${window.innerHeight}px) rotate(${Math.random()*360}deg)`;
+                    c.style.opacity = '0';
+                }, 10);
+                setTimeout(() => c.remove(), 2100);
+            }
+        }
+
+        // التهيئة
+        window.onload = () => { updateProgress(); renderCard(); };
+    </script>
+</body>
+</html>
